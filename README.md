@@ -2,6 +2,8 @@
 
 Four progressive extensions to the [xv6-riscv](https://github.com/mit-pdos/xv6-riscv) teaching kernel (MIT), built for Operating Systems II (CS3523) at IIT Hyderabad. Each stage builds on the previous one:
 
+**Results:** syscall-aware 4-level MLFQ with priority boosting; clock page replacement with disk-backed swap; FCFS/SSTF disk scheduling and RAID 0/1/5 across 4 disks, with zero data errors in all 6 scheduler x RAID runs (see Disk Scheduling and RAID-Backed Swap below).
+
 | Stage | Topic | Details |
 |---|---|---|
 | 1 | Custom system calls | [Readme_A1](Readme_A1/README.md) |
