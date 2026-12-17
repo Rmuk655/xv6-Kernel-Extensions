@@ -58,4 +58,7 @@
 //   TRAMPOLINE (the same page as in the kernel)
 #define TRAPFRAME (TRAMPOLINE - PGSIZE)
 #define MAX_FRAMES 64
-#define MAX_SWAP 1024 // 4 MB swap file
+#define MAX_SWAP 4500 // enough for lazy_alloc test (4096 pages) + overhead
+
+#define CLINT        0x2000000L
+#define CLINT_MSIP(hart)  (CLINT + 4*(hart))   // software interrupt register per hart

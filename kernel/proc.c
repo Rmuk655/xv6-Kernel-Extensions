@@ -144,6 +144,7 @@ found:
   }
   p->no_of_schedules = 0;
   p->temp = 0;
+  p->lazy_budget = PHYSTOP - KERNBASE;
 
   p->page_faults = 0;
   p->pages_evicted = 0;
@@ -269,9 +270,11 @@ void userinit(void)
 // Grow or shrink user memory by n bytes.
 int growproc(int n)
 {
+  // printf("Working 6!\n");
   uint64 sz;
   struct proc *p = myproc();
-  uint64 old_sz = p->sz;
+  // printf("Working 7!\n");
+  // uint64 old_sz = p->sz;
 
   sz = p->sz;
   if (n > 0)
@@ -280,16 +283,22 @@ int growproc(int n)
     {
       return -1;
     }
+    // printf("Working 8!\n");
     if ((sz = uvmalloc(p->pagetable, sz, sz + n, PTE_W)) == 0)
     {
+      // printf("Working !\n");
       return -1;
     }
-    p->resident_pages += (sz - old_sz) / PGSIZE;
+    // printf("Working !\n");
+    // p->resident_pages += (sz - old_sz) / PGSIZE;
   }
   else if (n < 0)
   {
+    // printf("Working 7b!\n");
     sz = uvmdealloc(p->pagetable, sz, sz + n);
+    // printf("Working !\n");
   }
+  // printf("Working 7c!\n");
   p->sz = sz;
   return 0;
 }
@@ -308,14 +317,22 @@ int kfork(void)
     return -1;
   }
 
+  // Release np->lock before uvmcopy so clock_evict can evict np's frames if needed.
+  // np->state = USED so the scheduler won't run np; no race with other CPUs.
+  release(&np->lock);
+
   // Copy user memory from parent to child.
   if (uvmcopy(p->pagetable, np->pagetable, p->sz, np) < 0)
   {
+    acquire(&np->lock);
     freeproc(np);
     release(&np->lock);
     return -1;
   }
+
+  acquire(&np->lock);
   np->sz = p->sz;
+  np->lazy_budget = p->lazy_budget;
 
   // copy saved user registers.
   *(np->trapframe) = *(p->trapframe);
@@ -434,12 +451,26 @@ int kwait(uint64 addr)
         {
           // Found one.
           pid = pp->pid;
-          if (addr != 0 && copyout(p->pagetable, addr, (char *)&pp->xstate,
-                                   sizeof(pp->xstate)) < 0)
+          if (addr != 0)
           {
+            // Save xstate then release pp->lock before copyout.
+            // Holding pp->lock during copyout can deadlock: if the parent's
+            // page at addr was evicted (swapped out by the heavy-allocating child),
+            // copyout -> vmfault -> clock_evict will skip pp's frames because
+            // holding(&pp->lock) is true, and other CPUs spinning on pp->lock
+            // have hidden all remaining frames -> clock_evict returns 0 forever.
+            // wait_lock is still held, so no other process can reap pp.
+            int saved_xstate = pp->xstate;
             release(&pp->lock);
-            release(&wait_lock);
-            return -1;
+            int failed = copyout(p->pagetable, addr, (char *)&saved_xstate,
+                                 sizeof(saved_xstate)) < 0;
+            acquire(&pp->lock);
+            if (failed)
+            {
+              release(&pp->lock);
+              release(&wait_lock);
+              return -1;
+            }
           }
           freeproc(pp);
           release(&pp->lock);
@@ -481,7 +512,7 @@ void scheduler(void)
     // turned off; enable them to avoid a deadlock if all
     // processes are waiting. Then turn them back off
     // to avoid a possible race between an interrupt
-    // and wfi.
+    // and wfi (wait for interrupt).
     intr_on();
     intr_off();
 
@@ -529,7 +560,6 @@ void priority_boost()
     {
       if (print)
       {
-        printf("Promoted process PID %d from current level %d to level 0\n", p->pid, p->cur_queue_lvl);
         print = 0;
       }
       p->cur_queue_lvl = 0;
@@ -572,7 +602,7 @@ void yield(void)
   struct proc *p = myproc();
   acquire(&p->lock);
   p->state = RUNNABLE;
-  sched();
+  sched();  
   release(&p->lock);
 }
 

@@ -1,0 +1,232 @@
+
+xv6 kernel is booting
+
+hart 2 starting
+hart 1 starting
+init: starting sh
+$ PA4_run
+=================================================
+   PA4: Disk Scheduling + RAID Swap Test Runner
+   8 experiments
+=================================================
+
+[1/8] PA4_1 — Swap-out + swap-in correctness (disk-backed)
+-------------------------------------------------
+=== PA4 Experiment 1: Swap-out + Swap-in Correctness ===
+    Allocating 80 pages, MAXFRAMES=64
+
+[check] getvmstats syscall edge cases
+  PASS: getvmstats(-1) returned -1
+  PASS: getvmstats(99999) returned -1
+  PASS: getvmstats(own pid) returned 0
+
+[check] getvmstats cross-process (parent reads child stats)
+  NOTE: cross-process getvmstats ret=0 faults=0
+
+[step 1] Baseline stats
+[stats] baseline
+        page_faults=0  evicted=0  swapped_out=0  swapped_in=0
+        resident=0  disk_writes=0  disk_reads=0  avg_latency=0
+
+[step 2] Allocating and writing 80 pages
+[stats] after write
+        page_faults=82  evicted=103  swapped_out=103  swapped_in=82
+        resident=59  disk_writes=580  disk_reads=410  avg_latency=5
+  PASS: page_faults += 82 (eager allocation swap-ins)
+  PASS: pages_evicted = 103
+  PASS: pages_swapped_out = 103
+  PASS: disk_writes = 580
+
+[step 3] Reading back all pages
+[stats] after read
+        page_faults=164  evicted=185  swapped_out=185  swapped_in=164
+        resident=59  disk_writes=990  disk_reads=820  avg_latency=5
+  PASS: all 80 pages correct after disk swap
+  PASS: pages_swapped_in = 164
+  PASS: disk_reads = 820
+  PASS: avg_disk_latency=5 >= C=5
+  PASS: resident_pages=59 <= MAXFRAMES=64
+
+=== Experiment 1 PASSED ===
+
+  => PA4_1: PASS
+
+[1/8] PA4_1 — Swap-out + swap-in correctness (disk-backed)
+-------------------------------------------------
+=== PA4 Experiment 1: Swap-out + Swap-in Correctness ===
+    Allocating 80 pages, MAXFRAMES=64
+
+[check] getvmstats syscall edge cases
+  PASS: getvmstats(-1) returned -1
+  PASS: getvmstats(99999) returned -1
+  PASS: getvmstats(own pid) returned 0
+
+[check] getvmstats cross-process (parent reads child stats)
+  NOTE: cross-process getvmstats ret=0 faults=0
+
+[step 1] Baseline stats
+[stats] baseline
+        page_faults=0  evicted=0  swapped_out=0  swapped_in=0
+        resident=0  disk_writes=1000  disk_reads=830  avg_latency=5
+
+[step 2] Allocating and writing 80 pages
+[stats] after write
+        page_faults=76  evicted=97  swapped_out=97  swapped_in=76
+        resident=59  disk_writes=1505  disk_reads=1210  avg_latency=5
+  PASS: page_faults += 76 (eager allocation swap-ins)
+  PASS: pages_evicted = 97
+  PASS: pages_swapped_out = 97
+  PASS: disk_writes = 505
+
+[step 3] Reading back all pages
+[stats] after read
+        page_faults=158  evicted=179  swapped_out=179  swapped_in=158
+        resident=59  disk_writes=1915  disk_reads=1620  avg_latency=5
+  PASS: all 80 pages correct after disk swap
+  PASS: pages_swapped_in = 158
+  PASS: disk_reads = 790
+  PASS: avg_disk_latency=5 >= C=5
+  PASS: resident_pages=59 <= MAXFRAMES=64
+
+=== Experiment 1 PASSED ===
+
+  => PA4_1: PASS
+
+[1/8] PA4_1 — Swap-out + swap-in correctness (disk-backed)
+-------------------------------------------------
+=== PA4 Experiment 1: Swap-out + Swap-in Correctness ===
+    Allocating 80 pages, MAXFRAMES=64
+
+[check] getvmstats syscall edge cases
+  PASS: getvmstats(-1) returned -1
+  PASS: getvmstats(99999) returned -1
+  PASS: getvmstats(own pid) returned 0
+
+[check] getvmstats cross-process (parent reads child stats)
+  NOTE: cross-process getvmstats ret=0 faults=0
+
+[step 1] Baseline stats
+[stats] baseline
+        page_faults=0  evicted=0  swapped_out=0  swapped_in=0
+        resident=0  disk_writes=1925  disk_reads=1630  avg_latency=5
+
+[step 2] Allocating and writing 80 pages
+[stats] after write
+        page_faults=77  evicted=98  swapped_out=98  swapped_in=77
+        resident=59  disk_writes=2435  disk_reads=2015  avg_latency=5
+  PASS: page_faults += 77 (eager allocation swap-ins)
+  PASS: pages_evicted = 98
+  PASS: pages_swapped_out = 98
+  PASS: disk_writes = 510
+
+[step 3] Reading back all pages
+[stats] after read
+        page_faults=159  evicted=180  swapped_out=180  swapped_in=159
+        resident=59  disk_writes=2845  disk_reads=2425  avg_latency=5
+  PASS: all 80 pages correct after disk swap
+  PASS: pages_swapped_in = 159
+  PASS: disk_reads = 795
+  PASS: avg_disk_latency=5 >= C=5
+  PASS: resident_pages=59 <= MAXFRAMES=64
+
+=== Experiment 1 PASSED ===
+
+  => PA4_1: PASS
+
+[1/8] PA4_1 — Swap-out + swap-in correctness (disk-backed)
+-------------------------------------------------
+=== PA4 Experiment 1: Swap-out + Swap-in Correctness ===
+    Allocating 80 pages, MAXFRAMES=64
+
+[check] getvmstats syscall edge cases
+  PASS: getvmstats(-1) returned -1
+  PASS: getvmstats(99999) returned -1
+  PASS: getvmstats(own pid) returned 0
+
+[check] getvmstats cross-process (parent reads child stats)
+  NOTE: cross-process getvmstats ret=0 faults=0
+
+[step 1] Baseline stats
+[stats] baseline
+        page_faults=0  evicted=0  swapped_out=0  swapped_in=0
+        resident=0  disk_writes=2855  disk_reads=2435  avg_latency=5
+
+[step 2] Allocating and writing 80 pages
+[stats] after write
+        page_faults=79  evicted=100  swapped_out=100  swapped_in=79
+        resident=59  disk_writes=3375  disk_reads=2830  avg_latency=5
+  PASS: page_faults += 79 (eager allocation swap-ins)
+  PASS: pages_evicted = 100
+  PASS: pages_swapped_out = 100
+  PASS: disk_writes = 520
+
+[step 3] Reading back all pages
+[stats] after read
+        page_faults=161  evicted=182  swapped_out=182  swapped_in=161
+        resident=59  disk_writes=3785  disk_reads=3240  avg_latency=5
+  PASS: all 80 pages correct after disk swap
+  PASS: pages_swapped_in = 161
+  PASS: disk_reads = 805
+  PASS: avg_disk_latency=5 >= C=5
+  PASS: resident_pages=59 <= MAXFRAMES=64
+
+=== Experiment 1 PASSED ===
+
+  => PA4_1: PASS
+
+[1/8] PA4_1 — Swap-out + swap-in correctness (disk-backed)
+-------------------------------------------------
+=== PA4 Experiment 1: Swap-out + Swap-in Correctness ===
+    Allocating 80 pages, MAXFRAMES=64
+
+[check] getvmstats syscall edge cases
+  PASS: getvmstats(-1) returned -1
+  PASS: getvmstats(99999) returned -1
+  PASS: getvmstats(own pid) returned 0
+
+[check] getvmstats cross-process (parent reads child stats)
+  NOTE: cross-process getvmstats ret=0 faults=0
+
+[step 1] Baseline stats
+[stats] baseline
+        page_faults=0  evicted=0  swapped_out=0  swapped_in=0
+        resident=0  disk_writes=3795  disk_reads=3250  avg_latency=5
+
+[step 2] Allocating and writing 80 pages
+[stats] after write
+        page_faults=80  evicted=101  swapped_out=101  swapped_in=80
+        resident=59  disk_writes=4320  disk_reads=3650  avg_latency=5
+  PASS: page_faults += 80 (eager allocation swap-ins)
+  PASS: pages_evicted = 101
+  PASS: pages_swapped_out = 101
+  PASS: disk_writes = 525
+
+[step 3] Reading back all pages
+[stats] after read
+        page_faults=162  evicted=183  swapped_out=183  swapped_in=162
+        resident=59  disk_writes=4730  disk_reads=4060  avg_latency=5
+  PASS: all 80 pages correct after disk swap
+  PASS: pages_swapped_in = 162
+  PASS: disk_reads = 810
+  PASS: avg_disk_latency=5 >= C=5
+  PASS: resident_pages=59 <= MAXFRAMES=64
+
+=== Experiment 1 PASSED ===
+
+  => PA4_1: PASS
+
+[2/8] PA4_2 — FCFS vs SSTF scheduling comparison
+-------------------------------------------------
+=== PA4 Experiment 2: FCFS vs SSTF Scheduling ===
+
+[check] setdisksched edge cases
+  PASS: setdisksched(0) = FCFS accepted
+  PASS: setdisksched(1) = SSTF accepted
+  PASS: setdisksched(2) rejected with -1
+  PASS: setdisksched(-1) rejected with -1
+  PASS: setdisksched(99) rejected with -1
+
+[FCFS run] policy=0, forward-write + backward-read
+  [FCFS] faults=120 evicted=151 sout=151 sin=120 dw=800 dr=600 lat=5  fields_ok=YES
+panic: oom vmfault
+

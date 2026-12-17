@@ -1,0 +1,62 @@
+
+xv6 kernel is booting
+
+hart 1 starting
+hart 2 starting
+init: starting sh
+$ runtests
+
+========================================
+   xv6 PA3 Test Runner                  
+========================================
+
+--- PA_3_1 ---
+=== Test 1: getvmstats + basic page faults ===
+[vmstats] before alloc: faults=0 evicted=0 swapped_in=0 swapped_out=0 resident=0
+[vmstats] after sbrk (no access): faults=0 evicted=0 swapped_in=0 swapped_out=0 resident=0
+[vmstats] after sequential access: faults=8 evicted=0 swapped_in=0 swapped_out=0 resident=8
+  PASS: page_faults incremented by 8 (one per page)
+  PASS: no evictions (memory not full)
+  PASS: resident_pages increased by 8
+  PASS: re-read caused 0 extra faults (pages still resident)
+  PASS: getvmstats(-1, ...) returned -1
+  PASS: getvmstats(99999, ...) returned -1
+=== Test 1 done ===
+  => DONE (exit 0)
+
+--- PA_3_2 ---
+=== Test 2: Page replacement (MAXFRAMES=64, TOTAL=72) ===
+Writing 72 pages...
+[repl] after writing all pages faults=72 evicted=17 sout=17 sin=0 resident=55
+  PASS: at least 8 evictions occurred (17)
+  PASS: pages_swapped_out delta=17 >= evictions=17
+Re-reading all 72 pages (checking sentinels)...
+[repl] after re-reading all pages faults=145 evicted=85 sout=85 sin=73 resident=60
+  PASS: 73 swap-ins occurred during re-read
+  PASS: all 72 page sentinels intact (data survives eviction)
+  PASS: resident_pages=60 <= MAXFRAMES=64
+=== Test 2 done (errors=0) ===
+  => DONE (exit 0)
+
+--- PA_3_3 ---
+=== Test 3: Clock reference-bit / hot-cold eviction ===
+    HOT=4  COLD=60  MAXFRAMES=64  EXTRA=8
+[phase1] Filling 64 pages (hot + cold)...
+[clock] after fill faults=64 evicted=6 sout=6 sin=0 res=58
+[phase2] Allocating 8 extra pages while keeping hot pages touched...
+[clock] after extra allocs faults=76 evicted=18 sout=18 sin=4 res=58
+  PASS: evictions occurred (18)
+[phase4] Re-reading hot pages (should NOT trigger swap-in faults)...
+  PASS: 0 swap-ins for hot pages (they stayed resident)
+[phase5] Re-reading cold pages (integrity check)...
+  INFO: swap-ins for cold re-read = 60
+[clock] final faults=136 evicted=76 sout=76 sin=64 res=60
+=== Test 3 done (errors=0) ===
+  => DONE (exit 0)
+
+--- PA_3_4 ---
+=== Test 4: MLFQ-aware eviction ===
+    MAXFRAMES=64  HALF=32  EXTRA=36
+[parent] child A level=0  child B level=1
+  PASS: priority confirmed — A=level0 (high)  B=level1 (low)
+[parent] pressure done

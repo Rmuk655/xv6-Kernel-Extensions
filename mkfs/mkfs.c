@@ -5,6 +5,21 @@
 #include <fcntl.h>
 #include <assert.h>
 
+// Compatibility for MinGW/Windows
+#ifndef bzero
+#define bzero(b, len) (memset((b), 0, (len)))
+#endif
+#ifndef bcopy
+#define bcopy(s, d, n) (memmove((d), (s), (n)))
+#endif
+#ifndef index
+#define index(s, c) strchr((s), (c))
+#endif
+// O_BINARY is needed on Windows to open files in binary mode; it's 0 on POSIX.
+#ifndef O_BINARY
+#define O_BINARY 0
+#endif
+
 #define stat xv6_stat  // avoid clash with host struct stat
 #include "kernel/types.h"
 #include "kernel/fs.h"
@@ -85,7 +100,7 @@ main(int argc, char *argv[])
   assert((BSIZE % sizeof(struct dinode)) == 0);
   assert((BSIZE % sizeof(struct dirent)) == 0);
 
-  fsfd = open(argv[1], O_RDWR|O_CREAT|O_TRUNC, 0666);
+  fsfd = open(argv[1], O_RDWR|O_CREAT|O_TRUNC|O_BINARY, 0666);
   if(fsfd < 0)
     die(argv[1]);
 
@@ -137,7 +152,7 @@ main(int argc, char *argv[])
     
     assert(index(shortname, '/') == 0);
 
-    if((fd = open(argv[i], 0)) < 0)
+    if((fd = open(argv[i], O_RDONLY|O_BINARY)) < 0)
       die(argv[i]);
 
     // Skip leading _ in name when writing to file system.

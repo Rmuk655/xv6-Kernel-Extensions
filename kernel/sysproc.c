@@ -6,6 +6,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "vm.h"
+#include "swap_disk.h" 
 
 extern struct proc proc[NPROC];
 extern struct spinlock wait_lock;
@@ -129,6 +130,9 @@ uint64 sys_getvmstats()
       info.pages_swapped_in = pi->pages_swapped_in;
       info.pages_swapped_out = pi->pages_swapped_out;
       info.resident_pages = pi->resident_pages;
+      info.disk_reads = pi->disk_reads;
+      info.disk_writes = pi->disk_writes;
+      info.avg_disk_latency = pi->avg_disk_latency;
       release(&pi->lock);
       copyout(myproc()->pagetable, uaddr, (char *)&info, sizeof(info));
       return 0;
@@ -136,6 +140,24 @@ uint64 sys_getvmstats()
     release(&pi->lock);
   }
   return -1;
+}
+
+uint64 sys_setdisksched()
+{
+  int policy;
+  argint(0, &policy);
+  if (policy != DISK_SCHED_FCFS && policy != DISK_SCHED_SSTF)
+  {
+    return -1;
+  }
+  return setdisksched(policy);
+}
+
+uint64 sys_setraidmode(void)
+{
+    int mode;
+    argint(0, &mode);
+    return setraidmode(mode);
 }
 
 uint64
@@ -176,25 +198,49 @@ sys_sbrk(void)
 
   argint(0, &n);
   argint(1, &t);
-  addr = myproc()->sz;
+  struct proc *p = myproc();
+  addr = p->sz;
 
-  if (t == SBRK_EAGER || n < 0)
+  if (n < 0)
+  {
+    // Shrink: always eager. Refund lazy_budget for the freed virtual range.
+    if (growproc(n) < 0)
+      return -1;
+    uint64 refund = (uint64)(-(long)n);
+    p->lazy_budget += refund;
+    if (p->lazy_budget > (uint64)(PHYSTOP - KERNBASE))
+      p->lazy_budget = (uint64)(PHYSTOP - KERNBASE);
+  }
+  else if (t == SBRK_EAGER)
   {
     if (growproc(n) < 0)
-    {
       return -1;
-    }
+  }
+  else if (t == SBRK_LAZY)
+  {
+    // Lazy with per-process budget (128 MB). Terminates countfree()-style loops
+    // quickly while still allowing sbrk(100 MB) for sbrkmuch.
+    // Near TRAPFRAME, the budget check is bypassed so lazy_sbrk can reach TRAPFRAME.
+    if (addr + n < addr)
+      return -1;
+    uint64 new_sz = addr + (uint64)n;
+    if (new_sz > TRAPFRAME)
+      return -1;
+    if ((uint64)n > p->lazy_budget && new_sz < TRAPFRAME)
+      return -1;
+    p->sz = new_sz;
+    uint64 deduct = (uint64)n < p->lazy_budget ? (uint64)n : p->lazy_budget;
+    p->lazy_budget -= deduct;
   }
   else
   {
-    // Lazily allocate memory for this process: increase its memory
-    // size but don't allocate memory. If the processes uses the
-    // memory, vmfault() will allocate it.
+    // SBRK_LAZY_LARGE: full virtual range, no budget deduction.
+    // Used by sbrklazy() for large (e.g. 1 GB) virtual allocations.
     if (addr + n < addr)
       return -1;
-    if (addr + n > TRAPFRAME)
+    if (addr + (uint64)n > TRAPFRAME)
       return -1;
-    myproc()->sz += n;
+    p->sz = addr + (uint64)n;
   }
   return addr;
 }

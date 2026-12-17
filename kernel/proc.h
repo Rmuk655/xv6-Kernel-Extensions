@@ -129,4 +129,11 @@ struct proc
   int pages_swapped_in;        // Total pages swapped in
   int pages_swapped_out;       // Total pages swapped out
   int resident_pages;          // Current number of resident pages
+  // Disk stats
+  int disk_reads;              // Total disk reads
+  int disk_writes;             // Total disk writes
+  int avg_disk_latency;        // Average disk latency
+  // Lazy sbrk budget: prevents countfree()-style loops from running to MAXVA.
+  // Decremented by SBRK_LAZY calls (not SBRK_LAZY_LARGE), refunded on shrink.
+  uint64 lazy_budget;
 };
