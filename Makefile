@@ -161,6 +161,10 @@ UPROGS=\
 	$U/_F\
 	$U/_G\
 	$U/_runtests\
+	$U/_PA31\
+	$U/_PA32\
+	$U/_PA33\
+	$U/_PA34
 # 	$U/_A1\
 # 	$U/_A2\
 # 	$U/_B1\
