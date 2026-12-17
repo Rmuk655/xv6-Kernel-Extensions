@@ -186,6 +186,7 @@ UPROGS=\
 	$U/_F\
 	$U/_G\
 	$U/_run_tests\
+	$U/_PA33\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
